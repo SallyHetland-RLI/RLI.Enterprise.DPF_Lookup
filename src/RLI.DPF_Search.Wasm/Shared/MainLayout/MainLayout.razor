@@ -1,0 +1,33 @@
+@namespace RLI.Enterprise.DPF_Lookup.Wasm.Shared
+@inherits FluxorLayout
+
+<PageTitle>DPF Lookup</PageTitle>
+
+<RadzenLayout>
+    <Header Title="DPF Lookup">
+        @if (1==1)
+        {
+            <RadzenLink Target="" Path="" Text="Log out" />
+        }
+        else
+        {
+        }
+    </Header>
+   @*  <RadzenSidebar>
+        <Navigation />
+    </RadzenSidebar> *@
+    <RadzenBody>
+        <RadzenStack>
+            <Alerts />
+            @Body
+        </RadzenStack>
+    </RadzenBody>
+</RadzenLayout>
+
+@code {
+    private void Logout()
+    {
+        //AuthState.SetAuthorized(false);
+        // Additional logout logic here
+    }
+}

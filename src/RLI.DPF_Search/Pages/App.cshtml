@@ -1,0 +1,42 @@
+@page
+@{
+    var podVersion = Environment.GetEnvironmentVariable("POD_VERSION");
+}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="version" content="@podVersion" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>RLI.Enterprise.DPF_Lookup.Wasm</title>
+    <base href="/" />
+    <link rel="stylesheet" href="_content/Radzen.Blazor/css/material-base.css?v=@podVersion" />
+    <link rel="icon" type="image/png" href="_content/RLI.Experience.Components/favicon.ico?v=@podVersion" />
+    <link href="_content/RLI.Experience.Components/css/internal-theme.css?v=@podVersion" rel="stylesheet" />
+    <link href="RLI.Enterprise.DPF_Lookup.Wasm.styles.css?v=@podVersion" rel="stylesheet" />
+    <link href="css/app.css?v=@podVersion" rel="stylesheet" />
+</head>
+
+<body>
+    <div id="app">
+        <div class="loading-progress">
+            <svg class="loading-progress-ring">
+                <circle r="40%" cx="50%" cy="50%" />
+                <circle r="40%" cx="50%" cy="50%" />
+            </svg>
+            <div class="loading-progress-text"></div>
+        </div>
+    </div>
+
+    <div id="blazor-error-ui">
+        An unhandled error has occurred.
+        <a href="" class="reload">Reload</a>
+        <a class="dismiss">🗙</a>
+    </div>
+    <script src="_framework/blazor.webassembly.js?v=@podVersion"></script>
+    <script src="_content/Radzen.Blazor/Radzen.Blazor.js?v=@podVersion"></script>
+</body>
+
+</html>

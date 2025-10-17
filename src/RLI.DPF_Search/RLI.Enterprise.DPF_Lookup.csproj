@@ -1,0 +1,53 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    <DockerfileContext>..\..</DockerfileContext>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <NoWarning>NU1701</NoWarning>
+  </PropertyGroup>
+
+  <PropertyGroup Condition=" '$(RunConfiguration)' == 'https' " />
+  <PropertyGroup Condition=" '$(RunConfiguration)' == 'http' " />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <WarningLevel>6</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <WarningLevel>6</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Controllers\WeatherForecastController.cs" />
+    <Compile Remove="Data\SqlHelper.cs" />
+  </ItemGroup>
+  
+  <ItemGroup>
+    <InternalsVisibleTo Include="RLI.DPF_Search.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="8.0.5" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="8.0.5" />
+    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.19.5" />
+    <PackageReference Include="RLI.Connect.Logging" Version="1.0.3" />
+    <PackageReference Include="RLI.Extensions.Configuration.Json" Version="1.0.0" />
+    <PackageReference Include="RLI.Extensions.Http" Version="1.0.2" />
+    <PackageReference Include="RLI.Logging" Version="1.0.10" />
+    <PackageReference Include="RLI.Observability.EventMessaging.RequestAudit" Version="2.2.0" />
+    <PackageReference Include="RLI.Observability.RequestAudit.AspNetCore" Version="2.3.0" />
+    <PackageReference Include="RLI.Observability.Tracing.AspNetCore" Version="2.2.0" />
+    <PackageReference Include="RLI.Serialization" Version="2.1.0" />
+    <PackageReference Include="RLI.Thycotic.Common" Version="1.0.8" />
+    <PackageReference Include="Serilog.Settings.Configuration" Version="8.0.0" />
+    <PackageReference Include="System.Data.SqlClient" Version="4.8.6" />
+    <PackageReference Include="System.DirectoryServices.AccountManagement" Version="9.0.10" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RLI.DPF_Search.Shared\RLI.Enterprise.DPF_Lookup.Shared.csproj" />
+    <ProjectReference Include="..\RLI.DPF_Search.Wasm\RLI.Enterprise.DPF_Lookup.Wasm.csproj" />
+  </ItemGroup>
+</Project>

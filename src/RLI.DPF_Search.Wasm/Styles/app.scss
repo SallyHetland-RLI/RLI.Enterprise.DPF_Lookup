@@ -1,0 +1,9 @@
+html {
+    background-color: inherit;
+}
+
+.validation {
+    &-message {
+        color: var(--rli-color-red);
+    }
+}

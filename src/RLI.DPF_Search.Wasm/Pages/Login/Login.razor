@@ -1,0 +1,64 @@
+@page "/login"
+
+@inherits FluxorComponent
+
+@using RLI.Enterprise.DPF_Lookup.Shared.Models
+@using RLI.Enterprise.DPF_Lookup.Wasm.Models.Login
+
+@inject NavigationManager NavigationManager
+
+<div class="login-container">
+    <h3>Login</h3>
+    <EditForm Model="@modelLogin" OnValidSubmit="@HandleLogin">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <RadzenStack>
+            <CaptionContent Caption="User Name:" Name="Username" >
+                <RadzenTextBox Name="username" @bind-Value=@modelLogin.Username />
+                <ValidationMessage For=@(() => modelLogin.Username) />
+            </CaptionContent>
+            <CaptionContent Caption="Password:" Name="Password">
+                <RadzenTextBox Name="password" @bind-Value=@modelLogin.Password />
+                <ValidationMessage For=@(() => modelLogin.Password) />
+            </CaptionContent>
+            <RadzenButton ButtonType=@ButtonType.Submit>Log In</RadzenButton>
+        </RadzenStack>
+    </EditForm>
+</div>
+
+@code {
+
+    public LoginModel modelLogin = new LoginModel();
+
+    // Add the missing field to fix CS0103
+    //private bool isAuthorized = false;
+
+    //had async below
+    private Task HandleLogin()
+    {
+        // In a real application, you would perform authentication here.
+        // This could involve calling an authentication service,
+        // validating credentials against a database, or using an identity provider.
+        
+        // For demonstration purposes, let's assume a simple check.
+        if (modelLogin.Username == "user" && modelLogin.Password == "password")
+        {
+            // Successful login: redirect or update authentication state
+            Console.WriteLine("Login successful!");
+
+            //var user = await ApiLogin(); // Call your API and get UserModel
+            //mock user temporarily
+            var user = new UserModel("sahd", string.Empty, string.Empty, false); // Replace with actual user data
+
+            NavigationManager.NavigateTo("/search");
+        }
+        else
+        {
+            // Failed login: display an error message
+            Console.WriteLine("Invalid credentials.");
+        }
+
+        return Task.CompletedTask;
+    }
+}

@@ -1,0 +1,180 @@
+@page "/search"
+@inherits FluxComponentBase<RLI.Enterprise.DPF_Lookup.Wasm.Store.RequestSearch.RequestSearchState, RLI.Enterprise.DPF_Lookup.Wasm.Models.RequestSearch.RequestSearchModel>
+
+@using RLI.Enterprise.DPF_Lookup.Shared.Models
+@using RLI.Enterprise.DPF_Lookup.Wasm.Models.RequestSearch
+@using RLI.Enterprise.DPF_Lookup.Wasm.Store.DpfApplications
+@using RLI.Enterprise.DPF_Lookup.Wasm.Store.DpfApplications.Actions
+@using RLI.Enterprise.DPF_Lookup.Wasm.Store.RequestSearch
+@using RLI.Enterprise.DPF_Lookup.Wasm.Store.RequestSearch.Actions
+
+@inject IState<DpfApplicationsState> _dpfApplicationState
+@inject IState<RequestSearchState> _searchState
+@inject IDispatcher _dispatcher
+@inject ILogger<RequestSearch> _logger;
+
+<EditForm Model=@Model OnValidSubmit=@HandleValidSubmit>
+    <DataAnnotationsValidator />
+    <RadzenStack Orientation="Orientation.Horizontal">
+        <CaptionContent Caption="Request Id" Name="RequestId">
+            <RadzenTextBox Name="RequestId" @bind-Value=@Model.RequestId class="col-width-15" />
+            <ValidationMessage For=@(() => Model.RequestId) />
+        </CaptionContent>
+        <CaptionContent Caption="Policy Number" Name="PolicyNumber">
+            <RadzenTextBox Name="PolicyNumber" @bind-Value=@Model.PolicyNumber class="col-width-15" />
+            <ValidationMessage For=@(() => Model.PolicyNumber) />
+        </CaptionContent>
+        <CaptionContent Caption="Application Id" Name="ApplicationId">
+            <RadzenDropDown Name="ApplicationId"
+                            @bind-Value=@Model.ApplicationId
+                            Data="@(_dpfApplications?.DpfApplications)"
+                            TextProperty="DisplayDescription"
+                            ValueProperty="ApplicationId"
+                            Multiple="false"
+                            class="col-width-15" />
+            <ValidationMessage For=@(() => Model.ApplicationId) />
+        </CaptionContent>
+        <CaptionContent Caption="SQID" Name="ServiceQueueId">
+            <RadzenTextBox Name="ServiceQueueId" @bind-Value=@Model.ServiceQueueId class="col-width-15" />
+            <ValidationMessage For=@(() => Model.ServiceQueueId) />
+        </CaptionContent>
+    </RadzenStack>
+    <RadzenStack Orientation="Orientation.Horizontal" Style="margin-top: 1rem">
+        <CaptionContent Caption="Date From" Name="FromDate">
+            <RadzenDatePicker Name="FromDate" @bind-Value=@Model.FromDate DateFormat="MM/dd/yyy" class="col-width-15" />
+            <ValidationMessage For=@(() => Model.FromDate) />
+        </CaptionContent>
+        <CaptionContent Caption="Date To" Name="ToDate">
+            <RadzenDatePicker Name="ToDate" @bind-Value=@Model.ToDate DateFormat="MM/dd/yyy" class="col-width-15" />
+            <ValidationMessage For=@(() => Model.ToDate) />
+        </CaptionContent>
+        <RadzenButton ButtonType=@ButtonType.Submit style="height: fit-content;margin-top: 1.75rem;width: 15rem;">Search</RadzenButton>
+    </RadzenStack>
+</EditForm>
+
+@if (_searchState.Value.Initialized)
+{
+    <div class="loading-overlay">
+        <RadzenIcon Icon="refresh" IconStyle="IconStyle.Primary" Style="font-size: 2rem;" class="spin"/>
+    </div>
+}
+
+@if (_dpfRequests is not null)
+{
+    <RadzenDataGrid Data=@_dpfRequests TItem="DpfRequestListItem"
+                    AllowPaging=@true AllowSorting=@true
+                    AllowAlternatingRows=@true
+                    GridLines=@Radzen.DataGridGridLines.Horizontal>
+        <Columns>
+            <RadzenDataGridColumn TItem="DpfRequestListItem" Property="RequestId" Filterable=@false Title="Request ID"
+                                  Width="25%" >
+                <Template Context="request">
+                    <a target="_blank" href="@($"/RequestDetails/{request.RequestId}")">@request.RequestId</a>
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="DpfRequestListItem" Property="DateSubmitted" Filterable=@false Title="Date" Width="25%" />
+            <RadzenDataGridColumn TItem="DpfRequestListItem" Property="PolicyNumber" Filterable=@false Title="Policy Number"
+                                  Width="25%" />
+            <RadzenDataGridColumn TItem="DpfRequestListItem" Property="ServiceQueueId" Title="Service Queue ID" Width="25%" />
+        </Columns>
+    </RadzenDataGrid>
+}
+
+@if (!string.IsNullOrWhiteSpace(State.Value.ErrorMessage))
+{
+    <div class="alert alert-danger">
+    Error: @State.Value.ErrorMessage
+</div>
+}
+
+@if (!string.IsNullOrEmpty(_dpfApplicationState.Value.ErrorMessage))
+{
+    <p class="text-danger">@_dpfApplicationState.Value.ErrorMessage</p>
+}
+
+
+@code {
+    private GetDpfApplications_Response? _dpfApplications => _dpfApplicationState.Value.DpfApplications;
+    private List<DpfRequestListItem>? _dpfRequests => _searchState?.Value?.DpfRequests?.DpfRequests;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (_dpfApplicationState.Value.IsLoading == false)
+        {
+            LoadDpfApplications();
+        }
+
+        await base.OnInitializedAsync();
+    }
+
+    private void LoadDpfApplications()
+    {
+        _logger.LogInformation("Loading DPF applications...");
+        _dispatcher.Dispatch(new LoadDpfApplicationsAction());
+    }
+
+    private void HandleValidSubmit()
+    {
+        _logger.LogInformation("Search is valid!");
+        _dispatcher.Dispatch(new RequestSearchSubmitAction(Model));
+    }
+
+    public override Task<RequestSearchModel> ConvertStateToModelAsync(IState<RequestSearchState> state, BindReason bindReason)
+    {
+        return Task.FromResult(new RequestSearchModel()
+            {
+                RequestId = state.Value.RequestId,
+                PolicyNumber = state.Value.PolicyNumber,
+                ApplicationId = state.Value.ApplicationId,
+                ServiceQueueId = state.Value.ServiceQueueId,
+                FromDate = state.Value.FromDate,
+                ToDate = state.Value.ToDate
+            });
+    }
+}
+
+<style>
+    .col-width-15 {
+        width: 15rem !important;
+    }
+
+    .rz-p-4 {
+        padding: 1.5rem;
+    }
+
+    .rz-m-3 {
+        margin: 1rem;
+    }
+
+    .loading-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100px;
+    }
+
+    .loading-overlay {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 1rem 0;
+    }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+    to {
+        transform: rotate(360deg);
+    }
+
+
+    .spin {
+        animation: spin 1s linear infinite;
+    }
+</style>
